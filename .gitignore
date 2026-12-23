@@ -1,0 +1,23 @@
+# 构建产物
+target/
+*.war
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 日志与运行环境
+*.log
+logs/
+.tomcat*/
+tomcat-base/
+
+# 本地环境
+.env
+*.local
+
+# Windows / macOS
+Thumbs.db
+.DS_Store
