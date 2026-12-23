@@ -21,3 +21,6 @@ tomcat-base/
 # Windows / macOS
 Thumbs.db
 .DS_Store
+
+# 本地数据库配置（含密码，不入库）
+src/main/resources/db.properties
