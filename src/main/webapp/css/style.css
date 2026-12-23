@@ -163,6 +163,13 @@ code {
     border-left: 4px solid #4a69bd;
 }
 
+/* 章节标题右侧带操作按钮时用：标题左、按钮右，两端对齐 */
+.section h2.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 /* ---------------- 数据卡片 ---------------- */
 .cards {
     display: flex;

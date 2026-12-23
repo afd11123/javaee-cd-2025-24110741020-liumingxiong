@@ -181,7 +181,11 @@
 
     <%-- ================= 全部成绩列表 ================= --%>
     <section class="section">
-        <h2>全部成绩（共 ${fn:length(requestScope.scores)} 条）</h2>
+        <h2 class="section-title">
+            <span>全部成绩（共 ${fn:length(requestScope.scores)} 条）</span>
+            <%-- 导出走单独的 Servlet，浏览器识别到 Content-Disposition: attachment 会自动下载 --%>
+            <a class="btn btn-sm" href="${ctx}/teacher/export">导出 CSV</a>
+        </h2>
         <table class="table">
             <thead>
             <tr>
