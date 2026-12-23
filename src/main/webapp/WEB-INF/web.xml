@@ -75,6 +75,16 @@
         <url-pattern>/teacher/score</url-pattern>
     </servlet-mapping>
 
+    <!-- 成绩导出 CSV：/teacher/export（只允许教师访问，由 AuthFilter 按 /teacher 前缀拦截） -->
+    <servlet>
+        <servlet-name>ExportScoreServlet</servlet-name>
+        <servlet-class>com.score.servlet.ExportScoreServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ExportScoreServlet</servlet-name>
+        <url-pattern>/teacher/export</url-pattern>
+    </servlet-mapping>
+
     <!-- 学生端成绩查询：/student/score -->
     <servlet>
         <servlet-name>StudentScoreServlet</servlet-name>
