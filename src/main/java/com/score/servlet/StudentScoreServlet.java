@@ -4,6 +4,7 @@ import com.score.dao.ScoreDao;
 import com.score.entity.Score;
 import com.score.entity.User;
 import com.score.filter.AuthFilter;
+import com.score.util.AppLogger;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -87,6 +88,7 @@ public class StudentScoreServlet extends HttpServlet {
             req.getRequestDispatcher("/studentIndex.jsp").forward(req, resp);
         } catch (SQLException e) {
             log("学生端查询成绩失败，studentId=" + loginUser.getId(), e);
+            AppLogger.error("学生端查询成绩失败，studentId=" + loginUser.getId(), e);
             req.setAttribute("errorMessage", "查询成绩失败：" + e.getMessage());
             req.setAttribute("errorHint", "请稍后重试；如果持续失败，请联系老师检查数据库。");
             req.getRequestDispatcher("/error.jsp").forward(req, resp);

@@ -3,6 +3,7 @@ package com.score.servlet;
 import com.score.dao.UserDao;
 import com.score.entity.User;
 import com.score.filter.AuthFilter;
+import com.score.util.AppLogger;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -97,6 +98,7 @@ public class LoginServlet extends HttpServlet {
         } catch (SQLException e) {
             // 数据库异常：记录日志（写进 Tomcat 的 localhost 日志），页面只给友好提示
             log("登录时查询数据库失败，username=" + username, e);
+            AppLogger.error("登录时查询数据库失败，username=" + username, e);
             fail(req, resp, username, "数据库访问失败，请确认 MySQL 已启动且 db.properties 配置正确。<br>"
                     + "技术细节：" + escapeHtml(e.getMessage()));
         }

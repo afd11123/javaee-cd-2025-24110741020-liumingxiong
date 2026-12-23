@@ -7,6 +7,7 @@ import com.score.entity.SubjectStat;
 import com.score.entity.User;
 import com.score.filter.AuthFilter;
 import com.score.service.ScoreService;
+import com.score.util.AppLogger;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -125,6 +126,7 @@ public class TeacherScoreServlet extends HttpServlet {
             req.getRequestDispatcher(VIEW).forward(req, resp);
         } catch (SQLException e) {
             log("教师端查询成绩列表失败", e);
+            AppLogger.error("教师端查询成绩列表失败", e);
             forwardError(req, resp, "查询成绩失败：" + e.getMessage());
         }
     }
@@ -155,6 +157,7 @@ public class TeacherScoreServlet extends HttpServlet {
             showList(req, resp);
         } catch (SQLException e) {
             log("查询单条成绩失败，id=" + id, e);
+            AppLogger.error("查询单条成绩失败，id=" + id, e);
             forwardError(req, resp, "查询成绩失败：" + e.getMessage());
         }
     }
@@ -255,6 +258,7 @@ public class TeacherScoreServlet extends HttpServlet {
             }
         } catch (SQLException e) {
             log("保存成绩失败", e);
+            AppLogger.error("保存成绩失败，studentId=" + studentId + "，subject=" + subject, e);
             flash(req, "danger", "保存成绩失败：" + e.getMessage()
                     + "（同一学生、同一科目、同一日期只能有一条记录）");
         }
@@ -286,6 +290,7 @@ public class TeacherScoreServlet extends HttpServlet {
             }
         } catch (SQLException e) {
             log("删除成绩失败，id=" + id, e);
+            AppLogger.error("删除成绩失败，id=" + id, e);
             flash(req, "danger", "删除失败：" + e.getMessage());
         }
         resp.sendRedirect(req.getContextPath() + LIST_URL);
