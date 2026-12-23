@@ -77,6 +77,27 @@
         </div>
     </section>
 
+    <%-- ================= 科目筛选 =================
+         用 GET 提交，条件带在地址栏里，刷新或收藏都能保持同一视图 --%>
+    <section class="section">
+        <form class="filter-bar" action="${ctx}/teacher/score" method="get">
+            <input type="hidden" name="action" value="list">
+            <label for="subjectFilter">按科目筛选</label>
+            <select id="subjectFilter" name="subject" onchange="this.form.submit()">
+                <option value="">全部科目</option>
+                <c:forEach var="sub" items="${requestScope.subjects}">
+                    <option value="<c:out value='${sub}'/>" ${sub == requestScope.subjectFilter ? 'selected' : ''}>
+                        <c:out value="${sub}" />
+                    </option>
+                </c:forEach>
+            </select>
+            <button type="submit" class="btn btn-sm">筛选</button>
+            <c:if test="${not empty requestScope.subjectFilter}">
+                <a class="btn btn-sm btn-ghost" href="${ctx}/teacher/score?action=list">清除筛选</a>
+            </c:if>
+        </form>
+    </section>
+
     <%-- ================= 按科目统计 ================= --%>
     <section class="section">
         <h2>按科目统计（平均分 / 及格率，统计逻辑由 Java 代码计算）</h2>
@@ -182,7 +203,14 @@
     <%-- ================= 全部成绩列表 ================= --%>
     <section class="section">
         <h2 class="section-title">
-            <span>全部成绩（共 ${fn:length(requestScope.scores)} 条）</span>
+            <span>
+                <c:choose>
+                    <c:when test="${not empty requestScope.subjectFilter}">
+                        筛选结果：<c:out value="${requestScope.subjectFilter}" />（共 ${fn:length(requestScope.scores)} 条）
+                    </c:when>
+                    <c:otherwise>全部成绩（共 ${fn:length(requestScope.scores)} 条）</c:otherwise>
+                </c:choose>
+            </span>
             <%-- 导出走单独的 Servlet，浏览器识别到 Content-Disposition: attachment 会自动下载 --%>
             <a class="btn btn-sm" href="${ctx}/teacher/export">导出 CSV</a>
         </h2>

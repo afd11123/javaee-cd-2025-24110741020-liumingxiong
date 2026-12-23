@@ -19,7 +19,9 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 教师端成绩管理 Servlet，映射路径 /teacher/score。
@@ -111,12 +113,18 @@ public class TeacherScoreServlet extends HttpServlet {
             throws ServletException, IOException {
         try {
             // 1. 查全部成绩明细（SQL 里没有任何聚合函数）
-            List<Score> scores = scoreDao.findAll();
-            // 2. 用 Java 计算按科目的平均分、及格率（逻辑在 ScoreService）
+            List<Score> all = scoreDao.findAll();
+            // 2. 按科目筛选：条件来自页面下拉框，为空表示不筛选
+            String subjectFilter = trim(req.getParameter("subject"));
+            List<Score> scores = filterBySubject(all, subjectFilter);
+            // 3. 用 Java 计算按科目的平均分、及格率（逻辑在 ScoreService）
             List<SubjectStat> stats = scoreService.buildSubjectStats(scores);
 
             req.setAttribute("scores", scores);
             req.setAttribute("stats", stats);
+            // 筛选下拉框的选项始终来自全部数据，否则选完一个科目后就没法切回去了
+            req.setAttribute("subjects", collectSubjects(all));
+            req.setAttribute("subjectFilter", subjectFilter);
             // 3. 查学生列表，供页面上的"学生"下拉框使用
             req.setAttribute("students", userDao.findAllStudents());
             // 4. 汇总数字，给页面顶部的卡片用
@@ -411,6 +419,50 @@ public class TeacherScoreServlet extends HttpServlet {
         req.setAttribute("errorMessage", message);
         req.setAttribute("errorHint", "请返回上一页重试；如果问题持续出现，请检查数据库连接。");
         req.getRequestDispatcher("/error.jsp").forward(req, resp);
+    }
+
+    /**
+     * 按科目筛选成绩明细。
+     * <p>
+     * 为什么在 Java 里过滤而不是写 SQL 的 where：本项目的统计口径明确要求
+     * "明细查出来在 Java 里算"，筛选如果走 SQL、统计走 Java，两处标准容易不一致。
+     * 全班几十条数据，内存过滤的开销可以忽略。
+     * </p>
+     *
+     * @param all           全部成绩明细
+     * @param subjectFilter 科目名，空串表示不筛选
+     * @return 筛选后的明细；不筛选时原样返回
+     */
+    private List<Score> filterBySubject(List<Score> all, String subjectFilter) {
+        if (subjectFilter.isEmpty()) {
+            return all;
+        }
+        List<Score> result = new ArrayList<>();
+        for (Score score : all) {
+            String subject = score.getSubject() == null ? "" : score.getSubject().trim();
+            if (subjectFilter.equals(subject)) {
+                result.add(score);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 收集数据里出现过的全部科目名，供筛选下拉框使用。
+     * <p>用 LinkedHashSet 去重，同时保持科目在列表中首次出现的顺序，下拉框不会每次刷新都换位置。</p>
+     *
+     * @param all 全部成绩明细
+     * @return 去重后的科目名列表
+     */
+    private List<String> collectSubjects(List<Score> all) {
+        Set<String> subjects = new LinkedHashSet<>();
+        for (Score score : all) {
+            String subject = score.getSubject() == null ? "" : score.getSubject().trim();
+            if (!subject.isEmpty()) {
+                subjects.add(subject);
+            }
+        }
+        return new ArrayList<>(subjects);
     }
 
     /**
