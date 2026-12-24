@@ -151,8 +151,9 @@ http://localhost:8080/score-management/
 | 无数据库连接池 | 并发高时连接耗尽 | 引入 HikariCP |
 | 统计在内存计算 | 数据量大时变慢 | 改 SQL 的 GROUP BY |
 | 无分页 | 数据多时列表页卡 | 加 LIMIT |
-| 无单元测试 | 改代码靠手点验证 | 引入 JUnit |
-| 无 CSRF 防护、无登录失败限制 | 存在攻击面 | 加 token 与失败计数 |
+| 单测只覆盖业务层 | 20 条用例都在 ScoreService，Servlet 与 JSP 仍靠手工验证 | 补 Mock 测试，覆盖 Servlet 分支 |
+| 无 CSRF 防护 | 表单没有 token，理论上可被跨站提交 | 加 token 校验 |
+| 登录失败计数存在 Session 里 | 换个浏览器或清 Cookie 就能重置，防不住真正的爆破 | 改成按账号在服务端统一计数 |
 
 详细分析见架构设计说明书第七、八节，以及需求规格说明书 4.4 节。
 
