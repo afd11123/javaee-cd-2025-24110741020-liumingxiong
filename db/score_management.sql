@@ -70,6 +70,8 @@ CREATE TABLE IF NOT EXISTS `score` (
     CONSTRAINT `fk_score_student` FOREIGN KEY (`student_id`) REFERENCES `user` (`id`)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
+    -- CHECK 约束只在 MySQL 8.0.16 及以上真正生效，低版本能解析但不拦数据，
+    -- 所以 Java 层 ScoreService.checkScoreRange 还要再校验一遍（双保险）
     CONSTRAINT `chk_score_range` CHECK (`score` BETWEEN 0 AND 100)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
